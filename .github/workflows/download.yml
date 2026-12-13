@@ -1,0 +1,35 @@
+name: Download VB-G Ram G Report 6.12
+
+on:
+  workflow_dispatch: # एक क्लिक पर मैन्युअल चलाने के लिए
+  schedule:
+    - cron: '30 3 * * *' # रोज़ सुबह 9:00 बजे (IST) अपने आप चलाने के लिए
+
+jobs:
+  fetch-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright and Chromium
+        run: |
+          pip install playwright
+          playwright install chromium
+          playwright install-deps
+
+      - name: Run Report Download Script
+        run: python fetch_report.py
+
+      - name: Upload Excel Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: VBGRAMG_R6_12_Semaari_Excel
+          path: "*.xls*"
+          retention-days: 7
